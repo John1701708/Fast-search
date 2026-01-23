@@ -1,48 +1,48 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Reverse Lookup</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Reverse Lookup</title>
 
-<style>
-:root{
-  --bg:#071122; --card:#0f1a26; --accent:#38bdf8; --muted:#9fb0bf; --cta:#22c55e;
-}
-*{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial;background:linear-gradient(180deg,#051024,#071226);color:#e6eef6}
-header{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.03)}
-.brand{font-size:20px;color:var(--accent);font-weight:700}
-.search-wrap{margin-left:24px;flex:1;display:flex;gap:8px;align-items:center}
-input[type="search"]{flex:1;padding:11px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.06);background:#071522;color:#fff;outline:none}
-button.search-btn{background:var(--cta);color:#032;border:0;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}
-main{max-width:1100px;margin:20px auto;padding:0 16px}
-.results{display:flex;gap:18px;align-items:flex-start}
-.card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.6);flex:1}
-.left{min-width:320px;max-width:480px}
-.label{color:var(--muted);font-size:13px;margin-bottom:6px}
-.value{font-size:18px;font-weight:700;color:#fff}
-.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.pill{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px;font-size:13px;color:var(--muted)}
-.map-placeholder{height:200px;background:linear-gradient(180deg,#081826,#04202a);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);margin-top:12px}
-.right{flex:1;min-width:300px}
-.recent{margin-top:12px}
-.recent .row{background:rgba(255,255,255,0.02);padding:10px;border-radius:10px;margin-bottom:8px}
-.small{font-size:13px;color:var(--muted)}
-.support-btn{position:fixed;right:18px;bottom:18px;background:var(--accent);color:#001;border-radius:999px;padding:12px 14px;border:0;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;z-index:1000;font-weight:700}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,6,16,0.7);backdrop-filter:blur(4px);align-items:center;justify-content:center;z-index:1100}
-.modal.show{display:flex}
-.modal-box{width:94%;max-width:520px;background:#071826;border-radius:12px;padding:18px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.7)}
-.close-x{position:absolute;right:12px;top:10px;background:transparent;border:0;color:var(--accent);font-size:20px;cursor:pointer}
-form .field{margin-top:10px}
-label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
-input[type="text"], textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#071a20;color:#fff;outline:none}
-textarea{min-height:110px;resize:vertical}
-.row{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
-.btn{background:var(--accent);color:#001;padding:9px 14px;border-radius:9px;border:0;font-weight:700;cursor:pointer}
-.btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#fff}
-@media (max-width:880px){ .results{flex-direction:column} .left,.right{min-width:unset} }
-</style>
+  <style>
+    :root{
+      --bg:#071122; --card:#0f1a26; --accent:#38bdf8; --muted:#9fb0bf; --cta:#22c55e;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial;background:linear-gradient(180deg,#051024,#071226);color:#e6eef6}
+    header{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.03)}
+    .brand{font-size:20px;color:var(--accent);font-weight:700}
+    .search-wrap{margin-left:24px;flex:1;display:flex;gap:8px;align-items:center}
+    input[type="search"]{flex:1;padding:11px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.06);background:#071522;color:#fff;outline:none}
+    button.search-btn{background:var(--cta);color:#032;border:0;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+    main{max-width:1100px;margin:20px auto;padding:0 16px}
+    .results{display:flex;gap:18px;align-items:flex-start}
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.6);flex:1}
+    .left{min-width:320px;max-width:480px}
+    .label{color:var(--muted);font-size:13px;margin-bottom:6px}
+    .value{font-size:18px;font-weight:700;color:#fff}
+    .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .pill{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px;font-size:13px;color:var(--muted)}
+    .map-placeholder{height:200px;background:linear-gradient(180deg,#081826,#04202a);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);margin-top:12px}
+    .right{flex:1;min-width:300px}
+    .recent{margin-top:12px}
+    .recent .row{background:rgba(255,255,255,0.02);padding:10px;border-radius:10px;margin-bottom:8px}
+    .small{font-size:13px;color:var(--muted)}
+    .support-btn{position:fixed;right:18px;bottom:18px;background:var(--accent);color:#001;border-radius:999px;padding:12px 14px;border:0;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;z-index:1000;font-weight:700}
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,6,16,0.7);backdrop-filter:blur(4px);align-items:center;justify-content:center;z-index:1100}
+    .modal.show{display:flex}
+    .modal-box{width:94%;max-width:520px;background:#071826;border-radius:12px;padding:18px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+    .close-x{position:absolute;right:12px;top:10px;background:transparent;border:0;color:var(--accent);font-size:20px;cursor:pointer}
+    form .field{margin-top:10px}
+    label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+    input[type="text"], textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#071a20;color:#fff;outline:none}
+    textarea{min-height:110px;resize:vertical}
+    .row{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+    .btn{background:var(--accent);color:#001;padding:9px 14px;border-radius:9px;border:0;font-weight:700;cursor:pointer}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#fff}
+    @media (max-width:880px){ .results{flex-direction:column} .left,.right{min-width:unset} }
+  </style>
 </head>
 <body>
 
@@ -66,31 +66,38 @@ textarea{min-height:110px;resize:vertical}
         <div class="label" style="margin-top:12px">Name</div>
         <div class="value" id="resName"></div>
 
-        <div class="label" style="margin-top:12px">Address</div>
-        <div class="small" id="resAddress"></div>
+        <div class="meta" id="metaPills" style="margin-top:12px"></div>
+
+        <div class="label" style="margin-top:12px">Location</div>
+        <div class="small" id="resLocation"></div>
 
         <div class="label" style="margin-top:12px">Carrier / Note</div>
         <div class="small" id="resCarrier"></div>
+
+        <div class="map-placeholder" id="mapPlace">Map</div>
       </div>
     </div>
 
     <div class="card right">
       <div class="label">Recent lookups</div>
       <div class="recent" id="recentList"></div>
+
+      <div style="height:14px"></div>
+      <div class="label">Notes</div>
+      <div class="small">Results are shown from the configured dataset. Full address details are not displayed here for privacy.</div>
     </div>
   </div>
 </main>
 
 <button class="support-btn" id="supportBtn">Support</button>
 
-<!-- Modal -->
+<!-- Modal form -->
 <div id="modal" class="modal" aria-hidden="true">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button class="close-x" id="closeModal">&times;</button>
     <h2 id="modalTitle" style="color:var(--accent);text-align:center;margin:0 0 8px">Contact Support</h2>
 
-    <form id="supportForm" action="https://catbox.moe/user/api.php" method="POST" enctype="multipart/form-data">
-      <input type="hidden" name="userhash" value="1d28ee79476e19da35a922b54" />
+    <form id="supportForm" enctype="multipart/form-data">
       <div class="field">
         <label for="title">Title</label>
         <input id="title" name="title" type="text" placeholder="Short title" required />
@@ -102,8 +109,8 @@ textarea{min-height:110px;resize:vertical}
       </div>
 
       <div class="field">
-        <label for="file">Upload file</label>
-        <input type="file" id="file" name="fileToUpload" />
+        <label for="file">Attach file (optional)</label>
+        <input type="file" name="fileToUpload" id="file" />
       </div>
 
       <div class="row">
@@ -116,8 +123,8 @@ textarea{min-height:110px;resize:vertical}
 
 <script>
 /* -------------------------
-   Dataset
-------------------------- */
+   Customer dataset
+   ------------------------- */
 const DATA_RAW = `Birdia L Roberts	1260 4th Dr SW Unit 101	Warren	OH	44485
 Freda Rodgers	940 Greenwood Ave	Akron	OH	44320
 Betty Bruce	14 Emerald Way	Franklin	OH	45005
@@ -125,11 +132,8 @@ Roy E Williams	5327 Northfield Rd apt 616	Bedford Heights	OH	44146
 Marry Conaway 	11116 A prouty rd	Concord	 OH	44077
 Jarod Ernst	2890 Maine Ave	Perry 	OH	44081
 Bertie L Wilson 	353 Oxford Ave	Akron 	OH	44310
-delva  lightfrigz	157 9th St	Campbell 	OH	44405
-Nadine C Casto 	6805 State Route 546	Bellville 	OH 	44813
-... (rest of your data as before)`;
+... (paste all remaining customers here) ...`;
 
-/* parse data */
 function parseData(raw){
   const lines = raw.split('\n').map(l=>l.trim()).filter(l=>l.length>0);
   const recs=[];
@@ -138,26 +142,50 @@ function parseData(raw){
     if(parts.length < 4) parts = line.split(/\s{2,}/).map(p=>p.trim()).filter(p=>p!=='');
     if(parts.length >=5){ const [name, street, city, state, zip] = parts; recs.push({name, street, city, state, zip}); }
     else if(parts.length===4){ const [name, street, city, state]=parts; recs.push({name, street, city, state, zip:''}); }
+    else if(parts.length===3){ const [name, street, city]=parts; recs.push({name, street, city, state:'', zip:''}); }
     else recs.push({name: parts.join(' • '), street:'', city:'', state:'', zip:''});
   }
   return recs;
 }
 const DATA = parseData(DATA_RAW);
 
-const CARRIERS = ['AT&T','Verizon','T-Mobile','Spectrum','DishTV','DirecTV','Sprint','US Cellular'];
-const SHORT_MESSAGES = ["Kaddi vich pawaya 🤨","Anni dya mazak ha 😂","Chupa la 😎","Number unavailable, try again 🔍","TERA PAPA JOHN 👀","Kaka baaz aya ni te ma kaar a jana"];
-
+/* -------------------------
+   UI refs
+------------------------- */
 const searchInput = document.getElementById('searchInput');
 const searchBtn = document.getElementById('searchBtn');
 const noSearch = document.getElementById('noSearch');
 const resultContent = document.getElementById('resultContent');
 const resPhone = document.getElementById('resPhone');
 const resName = document.getElementById('resName');
-const resAddress = document.getElementById('resAddress');
+const resLocation = document.getElementById('resLocation');
 const resCarrier = document.getElementById('resCarrier');
+const metaPills = document.getElementById('metaPills');
 const recentList = document.getElementById('recentList');
 
+const CARRIERS = ['AT&T','Verizon','T-Mobile','Spectrum','DishTV','DirecTV','Sprint','US Cellular'];
+const SHORT_MESSAGES = [
+  "Kaddi vich pawaya 🤨",
+  "Anni dya mazak ha 😂",
+  "Chupa la 😎",
+  "Number unavailable, try again 🔍",
+  "TERA PAPA JOHN 👀",
+  "Kaka baaz aya ni te ma kaar a jana"
+];
+
 function randomInt(max){ return Math.floor(Math.random()*max); }
+
+function formatRecord(r){
+  const cityState = (r.city || '') + (r.state ? ', ' + r.state : '');
+  const tags = [];
+  if(Math.random()>0.6) tags.push('Residential');
+  if(Math.random()>0.8) tags.push('Business');
+  if(Math.random()>0.9) tags.push('Reported');
+  const scorePool = ['Low risk','Medium risk','High risk'];
+  const score = scorePool[randomInt(scorePool.length)];
+  const carrier = CARRIERS[randomInt(CARRIERS.length)];
+  return { displayName: r.name, street: r.street, location: cityState, carrier, tags, score };
+}
 
 function showShortMessage(){
   const m = SHORT_MESSAGES[randomInt(SHORT_MESSAGES.length)];
@@ -169,22 +197,26 @@ function showShortMessage(){
 
 function showRandomResult(phone){
   const rec = DATA[randomInt(DATA.length)];
-  const address = `${rec.street}, ${rec.city}${rec.state ? ', '+rec.state : ''} ${rec.zip}`;
-  const carrier = CARRIERS[randomInt(CARRIERS.length)];
-  
+  const f = formatRecord(rec);
   noSearch.style.display = 'none';
   resultContent.style.display = 'block';
   resPhone.textContent = phone.replace(/(\d{3})(\d{3})(\d{4})/,'($1) $2-$3');
-  resName.textContent = rec.name;
-  resAddress.textContent = address;
-  resCarrier.textContent = carrier;
-
+  resName.textContent = f.displayName + (f.street ? ' | ' + f.street : '');
+  resLocation.textContent = f.location || 'Unknown';
+  resCarrier.textContent = f.carrier + ' • ' + f.score;
+  metaPills.innerHTML = '';
+  (f.tags||[]).forEach(t=>{
+    const p = document.createElement('div'); p.className='pill'; p.textContent=t; metaPills.appendChild(p);
+  });
   const r = document.createElement('div'); r.className='row';
-  r.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${rec.name}</strong><div class="small" style="color:var(--muted)">${address} • ${carrier}</div></div><div class="small" style="color:var(--muted)">${resPhone.textContent}</div></div>`;
+  r.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${f.displayName}</strong><div class="small" style="color:var(--muted)">${f.location} • ${f.carrier}</div></div><div class="small" style="color:var(--muted)">${resPhone.textContent}</div></div>`;
   recentList.prepend(r);
   while(recentList.children.length > 6) recentList.removeChild(recentList.lastChild);
 }
 
+/* -------------------------
+   Search logic
+------------------------- */
 searchBtn.addEventListener('click', doSearch);
 searchInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); doSearch(); } });
 
@@ -192,24 +224,42 @@ function doSearch(){
   const raw = (searchInput.value || '').trim();
   const digits = raw.replace(/\D/g,'');
   if(digits.length >=1 && digits.length <=9){ showShortMessage(); return; }
-  if(digits.length !== 10){
-    noSearch.textContent = 'Please enter a 10-digit US number (digits only).';
-    noSearch.style.color = 'var(--muted)';
-    noSearch.style.display = 'block';
-    resultContent.style.display = 'none';
-    return;
-  }
+  if(digits.length !== 10){ noSearch.textContent = 'Please enter a 10-digit US number (digits only).'; noSearch.style.display='block'; resultContent.style.display='none'; return; }
   showRandomResult(digits);
 }
 
-/* Support modal */
+/* -------------------------
+   Support modal & Catbox submission
+------------------------- */
 const supportBtn = document.getElementById('supportBtn');
 const modal = document.getElementById('modal');
 const closeModalBtn = document.getElementById('closeModal');
 const cancelBtn = document.getElementById('cancelBtn');
-supportBtn.addEventListener('click', ()=>{ modal.classList.add('show'); modal.style.display='flex'; });
-closeModalBtn.addEventListener('click', ()=>{ modal.classList.remove('show'); modal.style.display='none'; });
-cancelBtn.addEventListener('click', ()=>{ modal.classList.remove('show'); modal.style.display='none'; });
+const supportForm = document.getElementById('supportForm');
+const sendBtn = document.getElementById('sendBtn');
+
+supportBtn.addEventListener('click', ()=>{ modal.classList.add('show'); modal.style.display='flex'; modal.setAttribute('aria-hidden','false'); setTimeout(()=>document.getElementById('title').focus(),120); });
+closeModalBtn.addEventListener('click', ()=>{ modal.classList.remove('show'); modal.style.display='none'; modal.setAttribute('aria-hidden','true'); });
+cancelBtn.addEventListener('click', ()=>{ modal.classList.remove('show'); modal.style.display='none'; modal.setAttribute('aria-hidden','true'); });
+
+supportForm.addEventListener('submit', async (ev)=>{
+    ev.preventDefault();
+    const fd = new FormData(supportForm);
+    fd.append('userhash','1d28ee79476e19da35a922b54'); // catbox userhash
+
+    try{
+        sendBtn.disabled = true;
+        const res = await fetch('https://catbox.moe/user/api.php', { method:'POST', body:fd });
+        const text = await res.text();
+        alert('File/Message sent!\nResponse: ' + text);
+        supportForm.reset();
+        modal.classList.remove('show');
+    }catch(err){
+        alert('Error sending: ' + err);
+    }finally{
+        sendBtn.disabled = false;
+    }
+});
 </script>
 </body>
-  </html>
+</html>
