@@ -1,265 +1,409 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Reverse Lookup</title>
-
-  <style>
-    :root{
-      --bg:#071122; --card:#0f1a26; --accent:#38bdf8; --muted:#9fb0bf; --cta:#22c55e;
-    }
-    *{box-sizing:border-box}
-    body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial;background:linear-gradient(180deg,#051024,#071226);color:#e6eef6}
-    header{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.03)}
-    .brand{font-size:20px;color:var(--accent);font-weight:700}
-    .search-wrap{margin-left:24px;flex:1;display:flex;gap:8px;align-items:center}
-    input[type="search"]{flex:1;padding:11px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.06);background:#071522;color:#fff;outline:none}
-    button.search-btn{background:var(--cta);color:#032;border:0;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}
-    main{max-width:1100px;margin:20px auto;padding:0 16px}
-    .results{display:flex;gap:18px;align-items:flex-start}
-    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.6);flex:1}
-    .left{min-width:320px;max-width:480px}
-    .label{color:var(--muted);font-size:13px;margin-bottom:6px}
-    .value{font-size:18px;font-weight:700;color:#fff}
-    .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-    .pill{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px;font-size:13px;color:var(--muted)}
-    .map-placeholder{height:200px;background:linear-gradient(180deg,#081826,#04202a);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);margin-top:12px}
-    .right{flex:1;min-width:300px}
-    .recent{margin-top:12px}
-    .recent .row{background:rgba(255,255,255,0.02);padding:10px;border-radius:10px;margin-bottom:8px}
-    .small{font-size:13px;color:var(--muted)}
-    .support-btn{position:fixed;right:18px;bottom:18px;background:var(--accent);color:#001;border-radius:999px;padding:12px 14px;border:0;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;z-index:1000;font-weight:700}
-    .modal{display:none;position:fixed;inset:0;background:rgba(0,6,16,0.7);backdrop-filter:blur(4px);align-items:center;justify-content:center;z-index:1100}
-    .modal.show{display:flex}
-    .modal-box{width:94%;max-width:520px;background:#071826;border-radius:12px;padding:18px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.7)}
-    .close-x{position:absolute;right:12px;top:10px;background:transparent;border:0;color:var(--accent);font-size:20px;cursor:pointer}
-    form .field{margin-top:10px}
-    label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
-    input[type="text"], textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#071a20;color:#fff;outline:none}
-    textarea{min-height:110px;resize:vertical}
-    .row{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
-    .btn{background:var(--accent);color:#001;padding:9px 14px;border-radius:9px;border:0;font-weight:700;cursor:pointer}
-    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#fff}
-    @media (max-width:880px){ .results{flex-direction:column} .left,.right{min-width:unset} }
-  </style>
-</head>
-<body>
-
-<header>
-  <div class="brand">Reverse Lookup</div>
-  <div class="search-wrap">
-    <input id="searchInput" type="search" placeholder="Enter 10-digit US number (digits only)" />
-    <button id="searchBtn" class="search-btn">Search</button>
-  </div>
-</header>
-
-<main>
-  <div class="results">
-    <div class="card left" id="resultCard">
-      <div id="noSearch" class="small" style="color:var(--muted)">Enter a 10-digit US phone number to lookup information.</div>
-
-      <div id="resultContent" style="display:none">
-        <div class="label">Phone</div>
-        <div class="value" id="resPhone"></div>
-
-        <div class="label" style="margin-top:12px">Name</div>
-        <div class="value" id="resName"></div>
-
-        <div class="meta" id="metaPills" style="margin-top:12px"></div>
-
-        <div class="label" style="margin-top:12px">Location</div>
-        <div class="small" id="resLocation"></div>
-
-        <div class="label" style="margin-top:12px">Carrier / Note</div>
-        <div class="small" id="resCarrier"></div>
-
-        <div class="map-placeholder" id="mapPlace">Map</div>
-      </div>
-    </div>
-
-    <div class="card right">
-      <div class="label">Recent lookups</div>
-      <div class="recent" id="recentList"></div>
-
-      <div style="height:14px"></div>
-      <div class="label">Notes</div>
-      <div class="small">Results are shown from the configured dataset. Full address details are not displayed here for privacy.</div>
-    </div>
-  </div>
-</main>
-
-<button class="support-btn" id="supportBtn">Support</button>
-
-<!-- Modal form -->
-<div id="modal" class="modal" aria-hidden="true">
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <button class="close-x" id="closeModal">&times;</button>
-    <h2 id="modalTitle" style="color:var(--accent);text-align:center;margin:0 0 8px">Contact Support</h2>
-
-    <form id="supportForm" enctype="multipart/form-data">
-      <div class="field">
-        <label for="title">Title</label>
-        <input id="title" name="title" type="text" placeholder="Short title" required />
-      </div>
-
-      <div class="field">
-        <label for="message">Message</label>
-        <textarea id="message" name="message" placeholder="Write your message" required></textarea>
-      </div>
-
-      <div class="field">
-        <label for="file">Attach file (optional)</label>
-        <input type="file" name="fileToUpload" id="file" />
-      </div>
-
-      <div class="row">
-        <button type="button" class="btn secondary" id="cancelBtn">Cancel</button>
-        <button type="submit" class="btn" id="sendBtn">Send</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<script>
-/* -------------------------
-   Customer dataset
-   ------------------------- */
-const DATA_RAW = `Birdia L Roberts	1260 4th Dr SW Unit 101	Warren	OH	44485
-Freda Rodgers	940 Greenwood Ave	Akron	OH	44320
-Betty Bruce	14 Emerald Way	Franklin	OH	45005
-Roy E Williams	5327 Northfield Rd apt 616	Bedford Heights	OH	44146
-Marry Conaway 	11116 A prouty rd	Concord	 OH	44077
-Jarod Ernst	2890 Maine Ave	Perry 	OH	44081
-Bertie L Wilson 	353 Oxford Ave	Akron 	OH	44310
-... (paste all remaining customers here) ...`;
-
-function parseData(raw){
-  const lines = raw.split('\n').map(l=>l.trim()).filter(l=>l.length>0);
-  const recs=[];
-  for(const line of lines){
-    let parts = line.split('\t').map(p=>p.trim()).filter(p=>p!=='');
-    if(parts.length < 4) parts = line.split(/\s{2,}/).map(p=>p.trim()).filter(p=>p!=='');
-    if(parts.length >=5){ const [name, street, city, state, zip] = parts; recs.push({name, street, city, state, zip}); }
-    else if(parts.length===4){ const [name, street, city, state]=parts; recs.push({name, street, city, state, zip:''}); }
-    else if(parts.length===3){ const [name, street, city]=parts; recs.push({name, street, city, state:'', zip:''}); }
-    else recs.push({name: parts.join(' • '), street:'', city:'', state:'', zip:''});
-  }
-  return recs;
-}
-const DATA = parseData(DATA_RAW);
-
-/* -------------------------
-   UI refs
-------------------------- */
-const searchInput = document.getElementById('searchInput');
-const searchBtn = document.getElementById('searchBtn');
-const noSearch = document.getElementById('noSearch');
-const resultContent = document.getElementById('resultContent');
-const resPhone = document.getElementById('resPhone');
-const resName = document.getElementById('resName');
-const resLocation = document.getElementById('resLocation');
-const resCarrier = document.getElementById('resCarrier');
-const metaPills = document.getElementById('metaPills');
-const recentList = document.getElementById('recentList');
-
-const CARRIERS = ['AT&T','Verizon','T-Mobile','Spectrum','DishTV','DirecTV','Sprint','US Cellular'];
-const SHORT_MESSAGES = [
-  "Kaddi vich pawaya 🤨",
-  "Anni dya mazak ha 😂",
-  "Chupa la 😎",
-  "Number unavailable, try again 🔍",
-  "TERA PAPA JOHN 👀",
-  "Kaka baaz aya ni te ma kaar a jana"
-];
-
-function randomInt(max){ return Math.floor(Math.random()*max); }
-
-function formatRecord(r){
-  const cityState = (r.city || '') + (r.state ? ', ' + r.state : '');
-  const tags = [];
-  if(Math.random()>0.6) tags.push('Residential');
-  if(Math.random()>0.8) tags.push('Business');
-  if(Math.random()>0.9) tags.push('Reported');
-  const scorePool = ['Low risk','Medium risk','High risk'];
-  const score = scorePool[randomInt(scorePool.length)];
-  const carrier = CARRIERS[randomInt(CARRIERS.length)];
-  return { displayName: r.name, street: r.street, location: cityState, carrier, tags, score };
-}
-
-function showShortMessage(){
-  const m = SHORT_MESSAGES[randomInt(SHORT_MESSAGES.length)];
-  noSearch.textContent = m;
-  noSearch.style.color = 'var(--muted)';
-  noSearch.style.display = 'block';
-  resultContent.style.display = 'none';
-}
-
-function showRandomResult(phone){
-  const rec = DATA[randomInt(DATA.length)];
-  const f = formatRecord(rec);
-  noSearch.style.display = 'none';
-  resultContent.style.display = 'block';
-  resPhone.textContent = phone.replace(/(\d{3})(\d{3})(\d{4})/,'($1) $2-$3');
-  resName.textContent = f.displayName + (f.street ? ' | ' + f.street : '');
-  resLocation.textContent = f.location || 'Unknown';
-  resCarrier.textContent = f.carrier + ' • ' + f.score;
-  metaPills.innerHTML = '';
-  (f.tags||[]).forEach(t=>{
-    const p = document.createElement('div'); p.className='pill'; p.textContent=t; metaPills.appendChild(p);
-  });
-  const r = document.createElement('div'); r.className='row';
-  r.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${f.displayName}</strong><div class="small" style="color:var(--muted)">${f.location} • ${f.carrier}</div></div><div class="small" style="color:var(--muted)">${resPhone.textContent}</div></div>`;
-  recentList.prepend(r);
-  while(recentList.children.length > 6) recentList.removeChild(recentList.lastChild);
-}
-
-/* -------------------------
-   Search logic
-------------------------- */
-searchBtn.addEventListener('click', doSearch);
-searchInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); doSearch(); } });
-
-function doSearch(){
-  const raw = (searchInput.value || '').trim();
-  const digits = raw.replace(/\D/g,'');
-  if(digits.length >=1 && digits.length <=9){ showShortMessage(); return; }
-  if(digits.length !== 10){ noSearch.textContent = 'Please enter a 10-digit US number (digits only).'; noSearch.style.display='block'; resultContent.style.display='none'; return; }
-  showRandomResult(digits);
-}
-
-/* -------------------------
-   Support modal & Catbox submission
-------------------------- */
-const supportBtn = document.getElementById('supportBtn');
-const modal = document.getElementById('modal');
-const closeModalBtn = document.getElementById('closeModal');
-const cancelBtn = document.getElementById('cancelBtn');
-const supportForm = document.getElementById('supportForm');
-const sendBtn = document.getElementById('sendBtn');
-
-supportBtn.addEventListener('click', ()=>{ modal.classList.add('show'); modal.style.display='flex'; modal.setAttribute('aria-hidden','false'); setTimeout(()=>document.getElementById('title').focus(),120); });
-closeModalBtn.addEventListener('click', ()=>{ modal.classList.remove('show'); modal.style.display='none'; modal.setAttribute('aria-hidden','true'); });
-cancelBtn.addEventListener('click', ()=>{ modal.classList.remove('show'); modal.style.display='none'; modal.setAttribute('aria-hidden','true'); });
-
-supportForm.addEventListener('submit', async (ev)=>{
-    ev.preventDefault();
-    const fd = new FormData(supportForm);
-    fd.append('userhash','1d28ee79476e19da35a922b54'); // catbox userhash
-
-    try{
-        sendBtn.disabled = true;
-        const res = await fetch('https://catbox.moe/user/api.php', { method:'POST', body:fd });
-        const text = await res.text();
-        alert('File/Message sent!\nResponse: ' + text);
-        supportForm.reset();
-        modal.classList.remove('show');
-    }catch(err){
-        alert('Error sending: ' + err);
-    }finally{
-        sendBtn.disabled = false;
-    }
-});
-</script>
-</body>
+<!doctype html>  
+<html lang="en">  
+<head>  
+  <meta charset="utf-8" />  
+  <meta name="viewport" content="width=device-width,initial-scale=1" />  
+  <title>Reverse Lookup</title>  
+  
+  <!-- Uploadcare -->  
+  <script>UPLOADCARE_PUBLIC_KEY = "93421cc4c0211b5c1d86";</script>  
+  <script src="https://ucarecdn.com/libs/widget/3.x/uploadcare.full.min.js"></script>  
+  
+  <style>  
+    :root{  
+      --bg:#071122; --card:#0f1a26; --accent:#38bdf8; --muted:#9fb0bf; --cta:#22c55e;  
+    }  
+    *{box-sizing:border-box}  
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial;background:linear-gradient(180deg,#051024,#071226);color:#e6eef6}  
+    header{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.03)}  
+    .brand{font-size:20px;color:var(--accent);font-weight:700}  
+    .search-wrap{margin-left:24px;flex:1;display:flex;gap:8px;align-items:center}  
+    input[type="search"]{flex:1;padding:11px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.06);background:#071522;color:#fff;outline:none}  
+    button.search-btn{background:var(--cta);color:#032;border:0;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}  
+    main{max-width:1100px;margin:20px auto;padding:0 16px}  
+    .results{display:flex;gap:18px;align-items:flex-start}  
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.6);flex:1}  
+    .left{min-width:320px;max-width:480px}  
+    .label{color:var(--muted);font-size:13px;margin-bottom:6px}  
+    .value{font-size:18px;font-weight:700;color:#fff}  
+    .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}  
+    .pill{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px;font-size:13px;color:var(--muted)}  
+    .map-placeholder{height:200px;background:linear-gradient(180deg,#081826,#04202a);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);margin-top:12px}  
+    .right{flex:1;min-width:300px}  
+    .recent{margin-top:12px}  
+    .recent .row{background:rgba(255,255,255,0.02);padding:10px;border-radius:10px;margin-bottom:8px}  
+    .small{font-size:13px;color:var(--muted)}  
+    .support-btn{position:fixed;right:18px;bottom:18px;background:var(--accent);color:#001;border-radius:999px;padding:12px 14px;border:0;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;z-index:1000;font-weight:700}  
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,6,16,0.7);backdrop-filter:blur(4px);align-items:center;justify-content:center;z-index:1100}  
+    .modal.show{display:flex}  
+    .modal-box{width:94%;max-width:520px;background:#071826;border-radius:12px;padding:18px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.7)}  
+    .close-x{position:absolute;right:12px;top:10px;background:transparent;border:0;color:var(--accent);font-size:20px;cursor:pointer}  
+    form .field{margin-top:10px}  
+    label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}  
+    input[type="text"], textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#071a20;color:#fff;outline:none}  
+    textarea{min-height:110px;resize:vertical}  
+    .row{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}  
+    .btn{background:var(--accent);color:#001;padding:9px 14px;border-radius:9px;border:0;font-weight:700;cursor:pointer}  
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#fff}  
+    @media (max-width:880px){ .results{flex-direction:column} .left,.right{min-width:unset} }  
+  </style>  
+</head>  
+<body>  
+  
+<header>  
+  <div class="brand">Reverse Lookup</div>  
+  <div class="search-wrap">  
+    <input id="searchInput" type="search" placeholder="Enter 10-digit US number (digits only)" />  
+    <button id="searchBtn" class="search-btn">Search</button>  
+  </div>  
+</header>  
+  
+<main>  
+  <div class="results">  
+    <div class="card left" id="resultCard">  
+      <div id="noSearch" class="small" style="color:var(--muted)">Enter a 10-digit US phone number to lookup information.</div>  
+  
+      <div id="resultContent" style="display:none">  
+        <div class="label">Phone</div>  
+        <div class="value" id="resPhone"></div>  
+  
+        <div class="label" style="margin-top:12px">Name</div>  
+        <div class="value" id="resName"></div>  
+  
+        <div class="meta" id="metaPills" style="margin-top:12px"></div>  
+  
+        <div class="label" style="margin-top:12px">Location</div>  
+        <div class="small" id="resLocation"></div>  
+  
+        <div class="label" style="margin-top:12px">Carrier / Note</div>  
+        <div class="small" id="resCarrier"></div>  
+  
+        <div class="map-placeholder" id="mapPlace">Map</div>  
+      </div>  
+    </div>  
+  
+    <div class="card right">  
+      <div class="label">Recent lookups</div>  
+      <div class="recent" id="recentList"></div>  
+  
+      <div style="height:14px"></div>  
+      <div class="label">Notes</div>  
+      <div class="small">Results are shown from the configured dataset. Full address details are not displayed here for privacy.</div>  
+    </div>  
+  </div>  
+</main>  
+  
+<button class="support-btn" id="supportBtn">Support</button>  
+  
+<!-- Modal form -->  
+<div id="modal" class="modal" aria-hidden="true">  
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">  
+    <button class="close-x" id="closeModal">&times;</button>  
+    <h2 id="modalTitle" style="color:var(--accent);text-align:center;margin:0 0 8px">Contact Support</h2>  
+  
+    <form id="supportForm" action="https://formspree.io/f/xjkpaewv" method="POST">  
+      <div class="field">  
+        <label for="title">Title</label>  
+        <input id="title" name="title" type="text" placeholder="Short title" required />  
+      </div>  
+  
+      <div class="field">  
+        <label for="message">Message</label>  
+        <textarea id="message" name="message" placeholder="Write your message" required></textarea>  
+      </div>  
+  
+      <div class="field">  
+        <!-- Uploadcare uploader - multiple files allowed -->  
+        <input type="hidden" role="uploadcare-uploader" name="files"  
+               data-public-key="93421cc4c0211b5c1d86"  
+               data-multiple="true"  
+               data-clearable="true" />  
+      </div>  
+  
+      <div class="row">  
+        <button type="button" class="btn secondary" id="cancelBtn">Cancel</button>  
+        <button type="submit" class="btn" id="sendBtn">Send</button>  
+      </div>  
+    </form>  
+  </div>  
+</div>  
+  
+<script>  
+/* -------------------------  
+   Dataset (parsed from the list you provided)  
+   ------------------------- */  
+const DATA_RAW = `Birdia L Roberts	1260 4th Dr SW Unit 101	Warren	OH	44485  
+Freda Rodgers	940 Greenwood Ave	Akron	OH	44320  
+Betty Bruce	14 Emerald Way	Franklin	OH	45005  
+Roy E Williams	5327 Northfield Rd apt 616	Bedford Heights	OH	44146  
+Marry Conaway 	11116 A prouty rd	Concord	 OH	44077  
+Jarod Ernst	2890 Maine Ave	Perry 	OH	44081  
+Jarod Ernst	2890 Maine Ave	Perry 	OH	44081  
+Bertie L Wilson 	353 Oxford Ave	Akron 	OH	44310  
+Bertie L Wilson 	353 Oxford Ave	Akron 	OH	44310  
+delva  lightfrigz	157 9th St	Campbell 	OH	44405  
+Nadine C Casto 	6805 State Route 546	Bellville 	OH 	44813  
+Ossech Hill	1555 Mayfair Blvd Apt 5	Mayfield Heights	OH 	44124  
+Ezekiel Green	8323 Pulaski Ave 	Cleveland 	OH	44103  
+Ezekiel Green	8323 Pulaski Ave Apt 2	Cleveland 	OH	44103  
+Emily Andrachik	5895 Mural Dr	Seven Hills 	OH	44131  
+Virginia Gielow	260 Saddler Rd	Bay Village	OH	44140  
+Sue N Klein 	17 Townsend Pl	Athens 	OH	45701  
+Richard A Pawlak	5560 Boneta Rd	Medina	OH	44256  
+Jill Gilliland	15 E Church St	Limaville	OH	44640  
+Barbara Cole 	9333 N Church Dr Apt 707	Parma Heights	OH	44130  
+Karan Sheets	7426 Country Trl	Holland	OH	43528  
+David M Rusinko	7865 Craigleigh Dr	Parma	OH	44129  
+Zeola L Williams	2321 Baldwin Ave NE	Canton	OH	44705  
+Sandy Santiago	1986 Stokes Blvd Apt 801	Cleveland	OH	44106  
+Ernest Jackson	4333 Ridge Rd Apt 3	Brooklyn	OH	44144  
+Daisy Stamper	2410 S 5th St	Ironton	OH	45638  
+Eugenia Etts	519 Walnut St Apt. 1	Elyria	OH	44035  
+Jeraldine Kremer	7916 Dresden Ave	Parma	OH	44129  
+John P Morgan	3285 Sullivant Ave apt C	Columbus	OH	43204  
+Twila Wayne	153 Redwood St	Beloit	OH	44609  
+Timothy L Tratt 	419 Wesley Ave	Elyria 	OH	44035  
+Amy L Smith	213 Harrison Ave SW	Canton	OH	44706  
+Judith L Hefferman	17636 Township Rd 265	Kenton	OH	43326  
+Betty J Mccarty	2305 New State Rd	Norwalk	OH	44857  
+Timothy D Kniffen	18330 Brim Rd Lot 335 	Bowling Green	OH	43402  
+Chris D Hughes	455 S Main St	Killbuck 	OH	44637  
+Eleanor Israel	205 Shawnee Path	Akron	OH	44305  
+Shubana Withrow	4911 Stag Thicket Ln	Brunswick	OH	44212  
+Billie Sue Jones	9979 N Dunston	Garrettsville	OH	44231  
+Virgina Holcroft	235 Bermont Ave	Munroe Falls	OH	44262  
+Fred E Edward	1675 Ravine Estates Dr	Maumee	OH	43537  
+Janet Miller	6716 Susan Dr	Castalia	OH	44824  
+Zofia Laux	2014 Lorimer Dr	Parma	OH	44134  
+Marry Hermacu	1063 Sandusky St Apt 32	Perrysburg 	OH	43551  
+Thomas Willits	194 Harvest Moon Park		Linden	PA	17744  
+Antonia Ruiloba	13785 Lower Edgemont Rd		Waynesboro	PA	17268  
+Eileen E Furlong	3901 Vaux St		Philadelphia	PA	19129  
+Alvin Clark	6373 Jackson St		Pittsburgh	PA	15206  
+Marie I Lesicki	7810 Anita Dr		Philadelphia	PA	19111  
+Robert C Houston	196 Graphic Blvd		Bergenfield	NJ	07621  
+Matthew A Viola	417 Cecelia Dr 		Blackwood	NJ	08012  
+Claire Giger	400 Circle Dr		Wyckoff	NJ	07481  
+Richard G Dugan	3596 West Dr		Bensalem 	PA 	19020  
+Barbara Lockwood	300 Presque  Blvd	Apt 101	Erie	PA 	16505  
+Tracey Arnold	318 1/2 S Second st		Steelton	PA 	17113  
+CAROLYN G KING	333 Arthur St		Johnstown	PA	15902  
+KENNETH L STUM 	1003 Weldon St		Montoursville	PA	17754  
+Martina Howard	1515 W Alleghney	Apt G15	Philadelphia	PA	19132  
+Catherine Johnson	522 Benner St 		Philadelphia	PA	19111  
+BERNARD DINERMAN	3308 Lilac CT		Lansdale	PA	19446  
+Martha Brown	1526 S 9th St		Camden 	NJ	08104  
+ELIZABETH C ROMICK	913 CENTER ST	 APT 30	MCKEESPORT 	PA	15132  
+Daniel  Dougherty	1255 Mill Creek Rd		Southampton 	PA	18966  
+GEORGE PARKE	123 Earlwood Rd		PITTSBURGH 	PA	15235  
+Elsia Saunders	1400 Maple Dr	 APT #  17	PITTSBURGH 	PA	15227  
+Lois Tejata	319 Furnace St 		SHENANDOAH  	PA	17976  
+Sandra D Gorman	60 Kennedy Dr	Apt D	Whiting	NJ	08759  
+Ruth E Hydrusko	31B Crocus Ln		Whiting	NJ	08759  
+Stephen Coleman	900 main st 	Apt#D	Brookhaven  	PA	19015  
+Willie  Bray	6458 N 16th St		philadelphia  	PA	19126  
+ELLEN M MCNEIL	430 Reed St	Apt#201	philadelphia  	PA	19147  
+Darshan Loomba	403 Clay Corner		Woodbridge	NJ	07095  
+Radha Sankar	9 Winnipeg Ln		Lawrenceville	NJ	08648  
+Shannon Thompson	1114 Magnolia Ave	Apt A	Camden	NJ	08103  
+Sheila Glenn	872 Saint George Ave	Apt 14B	Woodbridge	NJ	07095  
+Vivek Desai	28 Marion Pepe Dr	Apt D	Lodi	NJ	07644  
+Joan Huth	207 6TH ST		FREE PORT	PA	16229  
+Maria  Vasquez	9206 Convent Ave 		Philadelphia 	PA	19114  
+Jannie Mccrue	36 Brookwood St		East Orange	NJ	07018  
+Elinor L Houston	196 Graphic Blvd		Bergenfield	NJ	07621  
+John P Flaherty	1135 Gilham St		Philadelphia	PA	19111  
+Rosella Stokes	19 Kinney Ave		Mount Pocono	PA	18344  
+Carl Brayley	194 SKYVIEW DR		Berwick 	PA 	18603  
+Doris Staude	2640 Sarah Pl		Chambersburg	PA	17202  
+Clyde W Fetterolf	Cressy Dr		Ashland	PA	17921  
+Leila Mathis	6109 Wheeler St		Philidelphia  	PA	19142  
+PAUL RESSLER	1955 Spook Hollow RD		LINDEN 	PA	17744  
+RITA LONG	388 Cemetary RD		MEYERSDALE  	PA	15552  
+Anne L Martinich	7331 Burton St		Pittsburgh	PA	15218  
+John Kania	110 Valley Stream Park		Mountain Top	PA	18707  
+Louise  Peticca	607 Quince Rd		Monroeville 	PA	15146  
+James H Downs	211 Crosswinds Ct 		Coraopolis 	PA	15108  
+Carol  Haoo	117 Bridge St 		Hunker 	PA	15639  
+Dolores  Marcheleta	611 Cleveland St		Greensburg 	PA	15601  
+Rebecca  Rivella	500 Marshall St 	Apt 208	Phillipsburg 	NJ	08865  
+Ellen S Hansen	400 Jamaica Blvd 		Toms River	NJ	08757  
+James E Stanaback	307 Anthony Ave		Toms River	NJ	08753  
+Cecelia Agevai	19 LENGLEY PL		NEW BRUNSWICK	NJ	08901  
+Shirley  J Sweger 	6330 Evelyn St		Harrisburg	PA	17111  
+Venna Fishel 	303 Beaver St 	 Apt 2	Hastings	PA	16646  
+Patricia Morris	137 Harrison Ave 	 Apt 704	Greensburg 	PA	15601  
+Robert Hockenberry	 319 W Pitt St 	Apt 1	Bedford	PA	15522  
+Eteho Singer 	800 Palisade Ave 	Apt 24 E 	Fort Lee 	NJ	07024`;  
+  
+/* parse into records */  
+function parseData(raw){  
+  const lines = raw.split('\n').map(l=>l.trim()).filter(l=>l.length>0);  
+  const recs=[];  
+  for(const line of lines){  
+    let parts = line.split('\t').map(p=>p.trim()).filter(p=>p!=='');  
+    if(parts.length < 4) parts = line.split(/\s{2,}/).map(p=>p.trim()).filter(p=>p!=='');  
+    if(parts.length >=5){ const [name, street, city, state, zip] = parts; recs.push({name, street, city, state, zip}); }  
+    else if(parts.length===4){ const [name, street, city, state]=parts; recs.push({name, street, city, state, zip:''}); }  
+    else if(parts.length===3){ const [name, street, city]=parts; recs.push({name, street, city, state:'', zip:''}); }  
+    else recs.push({name: parts.join(' • '), street:'', city:'', state:'', zip:''});  
+  }  
+  return recs;  
+}  
+const DATA = parseData(DATA_RAW);  
+  
+// carriers pool  
+const CARRIERS = ['AT&T','Verizon','T-Mobile','Spectrum','DishTV','DirecTV','Sprint','US Cellular'];  
+  
+// fun messages for short inputs 1-9 (random)  
+const SHORT_MESSAGES = [  
+  "Kaddi vich pawaya 🤨",  
+  "Anni dya mazak ha 😂",  
+  "Chupa la 😎",  
+  "Number unavailable, try again 🔍",  
+  "TERA PAPA JOHN 👀",  
+  "Kaka baaz aya ni te ma kaar a jana"  
+];  
+  
+// UI refs  
+const searchInput = document.getElementById('searchInput');  
+const searchBtn = document.getElementById('searchBtn');  
+const noSearch = document.getElementById('noSearch');  
+const resultContent = document.getElementById('resultContent');  
+const resPhone = document.getElementById('resPhone');  
+const resName = document.getElementById('resName');  
+const resLocation = document.getElementById('resLocation');  
+const resCarrier = document.getElementById('resCarrier');  
+const metaPills = document.getElementById('metaPills');  
+const recentList = document.getElementById('recentList');  
+  
+function randomInt(max){ return Math.floor(Math.random()*max); }  
+  
+function formatRecord(r){  
+  const cityState = (r.city || '') + (r.state ? ', ' + r.state : '');  
+  const tags = [];  
+  if(Math.random()>0.6) tags.push('Residential');  
+  if(Math.random()>0.8) tags.push('Business');  
+  if(Math.random()>0.9) tags.push('Reported');  
+  const scorePool = ['Low risk','Medium risk','High risk'];  
+  const score = scorePool[randomInt(scorePool.length)];  
+  const carrier = CARRIERS[randomInt(CARRIERS.length)];  
+  return { displayName: r.name, location: cityState, carrier, tags, score };  
+}  
+  
+function showShortMessage(){  
+  const m = SHORT_MESSAGES[randomInt(SHORT_MESSAGES.length)];  
+  noSearch.textContent = m;  
+  noSearch.style.color = 'var(--muted)';  
+  noSearch.style.display = 'block';  
+  resultContent.style.display = 'none';  
+}  
+  
+function showRandomResult(phone){  
+  const rec = DATA[randomInt(DATA.length)];  
+  const f = formatRecord(rec);  
+  noSearch.style.display = 'none';  
+  resultContent.style.display = 'block';  
+  resPhone.textContent = phone.replace(/(\d{3})(\d{3})(\d{4})/,'($1) $2-$3');  
+  resName.textContent = f.displayName;  
+  resLocation.textContent = f.location || 'Unknown';  
+  resCarrier.textContent = f.carrier + ' • ' + f.score;  
+  metaPills.innerHTML = '';  
+  (f.tags||[]).forEach(t=>{  
+    const p = document.createElement('div'); p.className='pill'; p.textContent=t; metaPills.appendChild(p);  
+  });  
+  const r = document.createElement('div'); r.className='row';  
+  r.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${f.displayName}</strong><div class="small" style="color:var(--muted)">${f.location} • ${f.carrier}</div></div><div class="small" style="color:var(--muted)">${resPhone.textContent}</div></div>`;  
+  recentList.prepend(r);  
+  while(recentList.children.length > 6) recentList.removeChild(recentList.lastChild);  
+}  
+  
+// search logic  
+searchBtn.addEventListener('click', doSearch);  
+searchInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); doSearch(); } });  
+  
+function doSearch(){  
+  const raw = (searchInput.value || '').trim();  
+  const digits = raw.replace(/\D/g,'');  
+  if(digits.length >=1 && digits.length <=9){  
+    showShortMessage();  
+    return;  
+  }  
+  if(digits.length !== 10){  
+    noSearch.textContent = 'Please enter a 10-digit US number (digits only).';  
+    noSearch.style.color = 'var(--muted)';  
+    noSearch.style.display = 'block';  
+    resultContent.style.display = 'none';  
+    return;  
+  }  
+  showRandomResult(digits);  
+}  
+  
+/* -------------------------  
+   Support modal & form logic  
+   ------------------------- */  
+const supportBtn = document.getElementById('supportBtn');  
+const modal = document.getElementById('modal');  
+const closeModalBtn = document.getElementById('closeModal');  
+const cancelBtn = document.getElementById('cancelBtn');  
+const supportForm = document.getElementById('supportForm');  
+const sendBtn = document.getElementById('sendBtn');  
+  
+// Uploadcare widget instance  
+const widget = uploadcare.Widget('[role=uploadcare-uploader]');  
+let lastFilesInfo = null;  
+widget.onChange(fileOrGroup => {  
+  lastFilesInfo = null;  
+  if (!fileOrGroup) return;  
+  fileOrGroup.done(info=>{  
+    if(info && info.files) lastFilesInfo = info.files;  
+    else if(info && info.size) lastFilesInfo = [info];  
+    else widget.value().done(val=>{  
+      if(val && val.files) lastFilesInfo = val.files;  
+      else if(val) lastFilesInfo = [val];  
+    });  
+  });  
+});  
+  
+supportBtn.addEventListener('click', openModal);  
+closeModalBtn.addEventListener('click', closeModal);  
+cancelBtn.addEventListener('click', closeModal);  
+function openModal(){ modal.classList.add('show'); modal.style.display='flex'; modal.setAttribute('aria-hidden','false'); setTimeout(()=>document.getElementById('title').focus(),120); }  
+function closeModal(){ modal.classList.remove('show'); modal.style.display='none'; modal.setAttribute('aria-hidden','true'); }  
+  
+// file size limit 30 MB per file  
+const MAX_BYTES = 30 * 1024 * 1024;  
+  
+supportForm.addEventListener('submit', async (ev)=>{  
+  ev.preventDefault();  
+  if(lastFilesInfo && lastFilesInfo.length){  
+    for(const f of lastFilesInfo){  
+      if(f && f.size && f.size > MAX_BYTES){  
+        alert('One selected file is too large. Please choose files under 30 MB each.');  
+        return;  
+      }  
+    }  
+  }  
+  const fd = new FormData(supportForm);  
+  try{  
+    sendBtn.disabled = true;  
+    const res = await fetch(supportForm.action, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });  
+    if(res.ok){  
+      supportForm.reset();  
+      widget.value(null);  
+      lastFilesInfo = null;  
+      closeModal();  
+    } else {  
+      const data = await res.json().catch(()=>null);  
+      alert(data && data.error ? data.error : 'Submit failed — try again.');  
+    }  
+  }catch(err){  
+    console.error(err);  
+    alert('Network error — try again.');  
+  }finally{  
+    sendBtn.disabled = false;  
+  }  
+});  
+</script>  
+</body>  
 </html>
